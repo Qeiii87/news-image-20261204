@@ -79,72 +79,84 @@ def body(draw, x, y, text, size, max_w, fill=INK):
 
 
 def draw_lead_scene(draw, x, y, w, h):
-    """Drawn illustration: Kyiv skyline, the Oasis mall, smoke and fire."""
-    # Dusk sky bands.
+    """Drawn illustration: Kyiv at dawn on its day of mourning.
+
+    A pale dawn sky over the city skyline and a domed church, the
+    Ukrainian flag at half-mast, and a row of candles in the
+    foreground.
+    """
+    # Dawn sky bands: soft blue-grey high, pale gold low.
     bands = 14
+    top = (168, 188, 208)
+    bot = (248, 220, 170)
     for i in range(bands):
         t = i / (bands - 1)
-        r = int(SKY_TOP[0] + (SKY[0] - SKY_TOP[0]) * t)
-        g = int(SKY_TOP[1] + (SKY[1] - SKY_TOP[1]) * t)
-        b = int(SKY_TOP[2] + (SKY[2] - SKY_TOP[2]) * t)
+        r = int(top[0] + (bot[0] - top[0]) * t)
+        g = int(top[1] + (bot[1] - top[1]) * t)
+        b = int(top[2] + (bot[2] - top[2]) * t)
         y0 = y + int(h * i / bands)
         y1 = y + int(h * (i + 1) / bands)
         draw.rectangle([x, y0, x + w, y1], fill=(r, g, b))
-    # Low sun.
-    cx, cy = x + int(w * 0.78), y + int(h * 0.30)
-    draw.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], fill=(235, 120, 40))
-    draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=(245, 178, 60))
+    # Low pale sun.
+    cx, cy = x + int(w * 0.80), y + int(h * 0.28)
+    draw.ellipse([cx - 30, cy - 30, cx + 30, cy + 30], fill=(240, 200, 120))
+    draw.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=(250, 224, 160))
     # Far skyline silhouettes.
     base = y + h
+    ground = base - int(h * 0.28)
     towers = [
-        (0.02, 0.52, 0.10, 0.16),
-        (0.13, 0.44, 0.07, 0.24),
-        (0.21, 0.58, 0.09, 0.10),
-        (0.31, 0.47, 0.06, 0.21),
-        (0.62, 0.50, 0.08, 0.18),
-        (0.71, 0.42, 0.07, 0.26),
-        (0.86, 0.55, 0.10, 0.13),
+        (0.02, 0.10, 0.16),
+        (0.13, 0.07, 0.24),
+        (0.21, 0.09, 0.10),
+        (0.30, 0.06, 0.20),
+        (0.62, 0.08, 0.18),
+        (0.72, 0.07, 0.26),
+        (0.86, 0.10, 0.13),
     ]
-    for fx, fy, fw, fh in towers:
+    for fx, fw, fh in towers:
         tx = x + int(w * fx)
         tw = int(w * fw)
         th = int(h * fh)
-        ty = base - int(h * 0.62) - th + int(h * 0.10)
-        draw.rectangle([tx, ty, tx + tw, base - int(h * 0.30)], fill=(96, 84, 96))
-        for wy in range(ty + 10, base - int(h * 0.30) - 8, 16):
-            for wx in range(tx + 5, tx + tw - 5, 12):
-                draw.rectangle([wx, wy, wx + 4, wy + 5], fill=(255, 214, 120))
+        ty = ground - th
+        draw.rectangle([tx, ty, tx + tw, ground], fill=(88, 92, 108))
+        for wy in range(ty + 8, ground - 6, 14):
+            for wx in range(tx + 4, tx + tw - 4, 11):
+                draw.rectangle([wx, wy, wx + 3, wy + 4], fill=(255, 214, 120))
+    # Domed church, centre.
+    cx0 = x + int(w * 0.45)
+    cw = int(w * 0.13)
+    ch = int(h * 0.30)
+    draw.rectangle([cx0, ground - ch, cx0 + cw, ground], fill=(110, 104, 118))
+    draw.ellipse([cx0 + int(cw * 0.18), ground - ch - int(h * 0.16),
+                  cx0 + int(cw * 0.82), ground - ch + 6],
+                 fill=(72, 96, 140))
+    draw.rectangle([cx0 + int(cw / 2) - 2, ground - ch - int(h * 0.22),
+                    cx0 + int(cw / 2) + 2, ground - ch - int(h * 0.14)],
+                   fill=(200, 180, 90))
+    # Flagpole with the Ukrainian flag at half-mast.
+    fx0 = x + int(w * 0.06)
+    draw.rectangle([fx0, ground - int(h * 0.52), fx0 + 4, ground],
+                   fill=(60, 58, 64))
+    fw, fh = 64, 34
+    fy = ground - int(h * 0.44)
+    draw.rectangle([fx0 + 4, fy, fx0 + 4 + fw, fy + fh // 2],
+                   fill=(0, 91, 187))
+    draw.rectangle([fx0 + 4, fy + fh // 2, fx0 + 4 + fw, fy + fh],
+                   fill=(255, 213, 0))
     # Ground.
-    draw.rectangle([x, base - int(h * 0.30), x + w, base], fill=(58, 54, 60))
-    # The mall: low wide building, centre-left.
-    mx = x + int(w * 0.08)
-    my = base - int(h * 0.56)
-    mw = int(w * 0.52)
-    mh = int(h * 0.42)
-    draw.rectangle([mx, my, mx + mw, my + mh], fill=(226, 220, 205))
-    draw.rectangle([mx, my, mx + mw, my + 14], fill=(178, 34, 28))
-    draw.text((mx + 16, my + 22), "OASIS", font=font(SANS_B, 26),
-              fill=(28, 64, 110))
-    for i in range(6):
-        wx = mx + 18 + i * 52
-        draw.rectangle([wx, my + 54, wx + 38, my + mh - 10],
-                       fill=(120, 140, 165))
-    # Blast glow and smoke above the mall roof.
-    bx, by = mx + int(mw * 0.62), my - 6
-    for r, col in ((46, (255, 140, 40)), (34, (255, 180, 60)),
-                   (22, (255, 220, 110)), (12, (255, 246, 200))):
-        draw.ellipse([bx - r, by - r, bx + r, by + r], fill=col)
-    smoke = [
-        (0.42, 0.28, 30, (120, 116, 110)),
-        (0.50, 0.20, 36, (105, 101, 96)),
-        (0.60, 0.28, 28, (120, 116, 110)),
-        (0.55, 0.16, 24, (140, 136, 130)),
-        (0.68, 0.24, 22, (150, 146, 140)),
-    ]
-    for fx, fy, r, col in smoke:
-        sx = x + int(w * fx)
-        sy = y + int(h * fy)
-        draw.ellipse([sx - r, sy - r, sx + r, sy + r], fill=col)
+    draw.rectangle([x, ground, x + w, base], fill=(52, 50, 56))
+    # Row of candles.
+    n = 9
+    for i in range(n):
+        ccx = x + int(w * (0.08 + 0.84 * i / (n - 1)))
+        chh = 16 + (i % 3) * 6
+        cty = base - 14 - chh
+        draw.rectangle([ccx - 5, cty, ccx + 5, base - 14],
+                       fill=(238, 232, 214))
+        draw.ellipse([ccx - 4, cty - 12, ccx + 4, cty - 2],
+                     fill=(255, 190, 60))
+        draw.ellipse([ccx - 2, cty - 9, ccx + 2, cty - 4],
+                     fill=(255, 240, 180))
     draw.rectangle([x, y, x + w - 1, y + h - 1], outline=INK, width=3)
 
 
@@ -153,7 +165,7 @@ def panel(draw, x, y, w, h, kicker_text, head, sub):
     tx = x + 14
     ty = y + 12
     ty = kicker(draw, tx, ty, kicker_text)
-    ty = headline(draw, tx, ty, head, 24, w - 28)
+    ty = headline(draw, tx, ty, head, 22, w - 28)
     body(draw, tx, ty + 2, sub, 17, w - 28)
 
 
@@ -181,68 +193,71 @@ def main():
     lx, lw = MARGIN, 612
     y = 196
     y = kicker(d, lx, y, "LEAD  ·  UKRAINE")
-    y = headline(d, lx, y, "KYIV MALL HIT AS RUSSIA\nBOMBS CAPITAL FOR\nTHIRD DAY", 40, lw)
+    y = headline(d, lx, y, "KYIV FALLS SILENT\nTO MOURN ITS DEAD", 40, lw)
     y = body(d, lx, y + 6,
-             "A Russian strike on the Oasis shopping centre in "
-             "Obolon kills four and injures 26 — five die in Kyiv "
-             "as the bombing enters a third day.",
+             "Kyiv observes a day of mourning on Friday for the 13 "
+             "people killed in Russian strikes on 2 and 3 December, "
+             "four of them at a shopping centre in Obolon. Flags fly "
+             "at half-mast and entertainment is banned, as President "
+             "Volodymyr Zelenskyy renews his plea for air-defence "
+             "interceptors.",
              20, lw)
     scene_y = y + 10
     scene_h = 190
     draw_lead_scene(d, lx, scene_y, lw, scene_h)
     y = scene_y + scene_h + 12
     y = body(d, lx, y,
-             "Zelenskyy: the drone struck \u201can ordinary "
-             "shopping centre\u201d.",
+             "Candles burn in Kyiv for the 13 killed in the strikes "
+             "on 2 and 3 December.",
              19, lw)
 
     # Right column: two stories.
     rx, rw = 668, W - MARGIN - 668
     y = 196
-    y = kicker(d, rx, y, "UKRAINE FIGHTS BACK")
-    y = headline(d, rx, y, "KYIV SENDS 900 DRONES AT RUSSIA", 27, rw)
+    y = kicker(d, rx, y, "ASIA  ·  PYONGYANG")
+    y = headline(d, rx, y, "KIM RETURNS HOME AFTER CHINA VISIT", 27, rw)
     y = body(d, rx, y + 4,
-             "Ukraine launches hundreds of drones overnight at more "
-             "than 20 Russian regions. Moscow says it shot down 918 "
-             "and hit two cargo ships off Odesa.",
+             "Kim crossed back into North Korea at dawn on Friday "
+             "aboard his private train, ending his first state visit "
+             "to China after talks with President Xi Jinping in "
+             "Beijing.",
              19, rw)
     rule(d, rx, y + 8, rx + rw, 1, LIGHTGREY)
     y += 22
-    y = kicker(d, rx, y, "CLIMATE  ·  UNITED NATIONS")
-    y = headline(d, rx, y, "STRONGEST EL NI\u00d1O ON RECORD TO PEAK", 27, rw)
+    y = kicker(d, rx, y, "EUROPE  ·  ITALY")
+    y = headline(d, rx, y, "ITALY STANDS STILL AS UNIONS STRIKE", 27, rw)
     y = body(d, rx, y + 4,
-             "The UN weather agency warns the record El Ni\u00f1o "
-             "will peak in December and January. November was the "
-             "first month ever more than 2\u00b0C above "
-             "pre-industrial levels.",
+             "Grassroots unions stage a nationwide general strike, "
+             "halting high-speed rail, flights, transport, schools "
+             "and clinics. Marches are planned in 11 cities.",
              19, rw)
 
     # Middle band: three panels.
     my = 696
     mh = 140
     pw = (W - 2 * MARGIN - 2 * 14) // 3
-    panel(d, MARGIN, my, pw, mh, "TECH  ·  WASHINGTON",
-          "NVIDIA CHIEF GRILLED",
-          "Huang faces senators over Nvidia chips reaching China.")
-    panel(d, MARGIN + pw + 14, my, pw, mh, "ASIA  ·  BEIJING",
-          "KIM ENDS STATE VISIT TO CHINA",
-          "Kim wraps up his visit after talks with President Xi.")
-    panel(d, MARGIN + 2 * (pw + 14), my, pw, mh, "JUSTICE  ·  THE HAGUE",
-          "RESSA ENDS ICC TESTIMONY",
-          "Maria Ressa finishes her evidence in the Duterte trial.")
+    panel(d, MARGIN, my, pw, mh, "MIDDLE EAST  ·  HORMUZ",
+          "HORMUZ MINE CLAIMS",
+          "Tehran says more tankers hit mines; none named.")
+    panel(d, MARGIN + pw + 14, my, pw, mh, "JUSTICE  ·  WASHINGTON",
+          "BOLTON FACES SENTENCING",
+          "Prosecutors seek five years after his June guilty plea.")
+    panel(d, MARGIN + 2 * (pw + 14), my, pw, mh, "EUROPE  ·  PARIS",
+          "SHADOW FLEET TALKS",
+          "Paris hosts 40 nations; the EU lists about 670 ships.")
 
     # Bottom band: three panels.
     by = 850
     bh = 138
-    panel(d, MARGIN, by, pw, bh, "EUROPE  ·  ESTONIA",
-          "ESTONIA SHUTS ITS BORDER",
-          "Tallinn closes the border over sabotage plots.")
-    panel(d, MARGIN + pw + 14, by, pw, bh, "AID  ·  AFRICA",
-          "UN SEEKS $2.8BN FOR HUNGER",
-          "The UN appeals for funds as famine threatens the Horn.")
-    panel(d, MARGIN + 2 * (pw + 14), by, pw, bh, "SPORT",
-          "NEWCASTLE BEAT MAN UTD 2\u20131",
-          "Barnes scores twice; Gukesh draws game 7.")
+    panel(d, MARGIN, by, pw, bh, "ECONOMY  ·  WASHINGTON",
+          "JOBS TEST FOR THE FED",
+          "US payrolls are forecast to rise about 90,000; jobless 4.1%.")
+    panel(d, MARGIN + pw + 14, by, pw, bh, "ASIA  ·  NEW DELHI",
+          "INDIA HAILS WOMEN'S QUOTA",
+          "Modi hails bills reserving a third of seats for women.")
+    panel(d, MARGIN + 2 * (pw + 14), by, pw, bh, "JUSTICE  ·  THE HAGUE",
+          "DUTERTE TRIAL RESUMES",
+          "The Hague court resumes on Friday with a second witness.")
 
     # Footer.
     rule(d, MARGIN, 996, W - MARGIN, 2)
